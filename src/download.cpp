@@ -207,8 +207,10 @@ bool Download::isDownloadable(const fs::path& src, const fs::path& dst_dir, Medi
 		}
 
 		if (diff_time_seconds < duration_cast<seconds>(std::chrono::hours(24)).count()) {
-			logw("time not reached, time: {}, elapsed seconds: {}",
-				av::str::toA(media_info.created_time), diff_time_seconds);
+			logw("time not reached, time: {}, elapsed seconds: {}, formatted: {}",
+				av::str::toA(media_info.created_time),
+				diff_time_seconds,
+				av::time::formatSeconds(diff_time_seconds));
 			return false;
 		}
 	}
@@ -501,7 +503,7 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 		}
 	}
 	if (ec) {
-		logw("list source dir {} failed! {}", av::str::toA(dst_dir), ec.message());
+		logw("list source dir {} failed! {}", av::str::toA(src_dir), ec.message());
 		return false;
 	}
 	logi("download task finished, total downloads: {}", count_of_downloads);

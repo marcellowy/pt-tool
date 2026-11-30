@@ -1,4 +1,4 @@
-#include <sstream>
+﻿#include <sstream>
 #include <ctime>
 
 #include "boost/date_time/posix_time/posix_time.hpp"
@@ -59,6 +59,31 @@ namespace av {
 			seconds = diff.total_seconds();
 			return true;
 		}
+
+        std::string formatSeconds(int64_t totalSeconds) {
+            bool negative = totalSeconds < 0;
+
+            // 用无符号运算，避免 -LLONG_MIN 的未定义行为
+            unsigned long long s = negative
+                ? 0ULL - static_cast<unsigned long long>(totalSeconds)
+                : static_cast<unsigned long long>(totalSeconds);
+
+            unsigned long long days = s / 86400;  s %= 86400;
+            unsigned long long hours = s / 3600;   s %= 3600;
+            unsigned long long minutes = s / 60;
+            unsigned long long seconds = s % 60;
+
+            std::ostringstream oss;
+            if (negative) oss << '-';
+
+            bool printed = false;
+            if (days) { oss << days << " Day";  printed = true; }
+            if (hours) { oss << hours << " Hour"; printed = true; }
+            if (minutes) { oss << minutes << " Minute";   printed = true; }
+            if (seconds || !printed) oss << seconds << " Second";  // 全为 0 时显示 "0Second"
+
+            return oss.str();
+        }
 	}
 }
 
