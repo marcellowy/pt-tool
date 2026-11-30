@@ -1,4 +1,4 @@
-#include "av_cron.h"
+﻿#include "av_cron.h"
 #include "av_log.h"
 
 namespace av {
@@ -46,14 +46,19 @@ namespace av {
 		}
 
 		void Cron::run() {
-			logi("cron {} thread start", av::str::toA(name_));			
+			logi("cron {} thread start", av::str::toA(name_));
 			std::unique_lock<std::mutex> lock(mtx_);
 			while (running_) {
 				auto next = ocron::cron_next(expr_, std::chrono::system_clock::now());
 				// next ok or running_ is false
 				cv_.wait_until(lock, next, [this] { return !this->running_.load(); });
 				if (!running_) break;
-				task_();
+				try {
+					task_();
+				}
+				catch (const std::exception& e) {
+					loge("cron {} task exception: {}", av::str::toA(name_), e.what());
+				}
 			}
 			logi("cron {} thread end", av::str::toA(name_));
 		}

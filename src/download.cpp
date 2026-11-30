@@ -421,7 +421,7 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 		MediaInfo media_info;
 
 		//
-		if (entry.is_regular_file()) {
+		if (entry.is_regular_file(ec)) {
 			//
 			const bool include_file = (type & TaskProcessType::kFile) == TaskProcessType::kFile;
 			if (!include_file) {
@@ -459,7 +459,7 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 			//
 			count_of_downloads++;
 		}
-		else if (entry.is_directory()) {
+		else if (entry.is_directory(ec)) {
 			//
 			const bool include_dir = (type & TaskProcessType::kDir) == TaskProcessType::kDir;
 			if (!include_dir) {
@@ -497,7 +497,7 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 		}
 		else {
 			// 不处理其他类型的文件
-			logi("skip {}", av::str::toA(entry.path()));
+			logi("skip {} {}", av::str::toA(entry.path()), ec.message());
 		}
 	}
 	if (ec) {
@@ -510,19 +510,23 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 
 bool Download::start() {
 	auto& config = Config::instance();
+
 	for (auto& cycle : config.mteam.download_cycle) {
 		auto c = std::make_shared<av::cron::Cron>(cycle.name, cycle.pattern, [this] {
 			logi("do download task");
 
 			//
+			std::error_code ec;
 			auto& config = Config::instance();
-			if (!fs::exists(config.download.source_dir)) {
-				logw("source dir {} not exists!", av::str::toA(config.download.source_dir));
+			bool exists = false;
+			exists = fs::exists(config.download.source_dir, ec);
+			if (!exists || ec) {
+				logw("source dir {} not exists! {}", av::str::toA(config.download.source_dir), ec.message());
 				return false;
 			}
-			if (!fs::exists(config.mteam.seed_dir))
-			{
-				logw("dst dir {} not exists!", av::str::toA(config.mteam.seed_dir));
+			exists = fs::exists(config.mteam.seed_dir, ec);
+			if (!exists || ec) {
+				logw("dst dir {} not exists! {}", av::str::toA(config.mteam.seed_dir), ec.message());
 				return false;
 			}
 
