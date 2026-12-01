@@ -57,7 +57,6 @@ private:
 private:
 	std::vector<std::shared_ptr<av::cron::Cron>> m_cron;
 	std::shared_ptr<Site> m_site;
-	std::unordered_set<std::string> m_pre_process_douban_ids;	// 预处理的豆瓣ID列表
 };
 
 #endif

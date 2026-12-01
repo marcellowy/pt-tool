@@ -16,6 +16,7 @@
     "stb",
     "tomlplusplus",
     "boost-locale",
+    "sqlitecpp",
     "gtest"
   ],
   "overrides": [

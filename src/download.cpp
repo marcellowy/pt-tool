@@ -11,6 +11,7 @@
 #include "config.h"
 #include "download.h"
 #include "publish.h"
+#include "db.h"
 
 using namespace std::chrono;
 
@@ -176,13 +177,10 @@ bool Download::isDownloadable(const fs::path& src, const fs::path& dst_dir, Medi
 		// 预处理一下豆瓣信息
 		if (m_site && !media_info.douban_id.empty()) {
 			av::ptgen::Douban douban_info;
-			if (m_pre_process_douban_ids.find(media_info.douban_id) == m_pre_process_douban_ids.end()) {
+			if(!PreProcessDouban::instance().exists(media_info.douban_id)) {
 				logi("pre-process douban id {} ...", media_info.douban_id);
 				m_site->douban(media_info.douban_id, douban_info);
-				m_pre_process_douban_ids.insert(media_info.douban_id);
-			}
-			else {
-				logi("douban id {} already pre-processed, skip!", media_info.douban_id);
+				PreProcessDouban::instance().insert(media_info.douban_id);
 			}
 		}
 		else {
@@ -443,12 +441,6 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 				continue;
 			}
 
-			// 预处理一下豆瓣信息
-			if (m_site && !media_info.douban_id.empty()) {
-				av::ptgen::Douban douban_info;
-				m_site->douban(media_info.douban_id, douban_info);
-			}
-
 			//
 			if (!atomicCopyFile(entry.path(), dst_dir_path)) {
 				logw("atomic copy file {} to {} failed!", av::str::toUtf8(entry.path()), av::str::toUtf8(dst_dir_path));
@@ -461,6 +453,9 @@ bool Download::task(TaskProcessType type, const std::tstring& src_dir, const std
 			if (!fs::remove(entry.path(), ec)) {
 				logw("remove file {} failed! {}", av::str::toUtf8(entry.path()), ec.message());
 			}
+
+			// 下载成功后，删除预处理的豆瓣ID
+			PreProcessDouban::instance().del(media_info.douban_id);
 
 			//
 			count_of_downloads++;

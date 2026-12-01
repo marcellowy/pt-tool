@@ -13,6 +13,7 @@ enum class ErrorCode {
     ErrServerListen,                //
     ErrTimeNotReached,              //
     ErrStartCronFailed,
+    ErrInitDatabaseFailed,
 };
 
 enum class PublishError: int {

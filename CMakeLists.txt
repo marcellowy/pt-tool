@@ -74,6 +74,7 @@ find_package(httplib CONFIG REQUIRED)
 find_package(LibtorrentRasterbar CONFIG REQUIRED)
 #find_package(Boost REQUIRED COMPONENTS locale)
 find_package(Boost 1.70 REQUIRED locale)
+find_package(SQLiteCpp CONFIG REQUIRED)
 
 # 将源代码添加到此项目的可执行文件。
 add_executable(${PT_TOOL_PROJECT_NAME}
@@ -106,6 +107,7 @@ target_link_libraries(common_deps INTERFACE
         ${FFMPEG_LIBRARIES}
         LibtorrentRasterbar::torrent-rasterbar
         Boost::locale
+        SQLiteCpp
 )
 
 macro(setup name)
