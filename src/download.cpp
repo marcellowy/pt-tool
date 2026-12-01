@@ -177,12 +177,16 @@ bool Download::isDownloadable(const fs::path& src, const fs::path& dst_dir, Medi
 		if (m_site && !media_info.douban_id.empty()) {
 			av::ptgen::Douban douban_info;
 			if (m_pre_process_douban_ids.find(media_info.douban_id) == m_pre_process_douban_ids.end()) {
+				logi("pre-process douban id {} ...", media_info.douban_id);
 				m_site->douban(media_info.douban_id, douban_info);
 				m_pre_process_douban_ids.insert(media_info.douban_id);
 			}
 			else {
 				logi("douban id {} already pre-processed, skip!", media_info.douban_id);
 			}
+		}
+		else {
+			logw("douban id is empty, skip pre-processing!");
 		}
 
 		// 检查json内容
