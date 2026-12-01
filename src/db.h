@@ -8,7 +8,7 @@
 #include <SQLiteCpp/SQLiteCpp.h>
 
 class DB : public av::Singleton<DB> {
-	friend class DB;
+	friend class av::Singleton<DB>;
 public:
 	// Initialize the database connection
 	bool init(const std::tstring& db_path, const int32_t& pool_size);
@@ -43,7 +43,7 @@ private:
 
 // PreProcessDouban class definition
 class PreProcessDouban : public av::Singleton<PreProcessDouban> {
-	friend class PreProcessDouban;
+	friend class av::Singleton<PreProcessDouban>;
 public:
 	bool init();
 	void insert(const std::string& douban_id);
