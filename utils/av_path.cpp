@@ -1,4 +1,4 @@
-#include "av_base.h"
+﻿#include "av_base.h"
 #include "av_path.h"
 
 #include <filesystem>
@@ -53,9 +53,9 @@ std::tstring av::path::append(const std::tstring& path, const std::tstring& app)
 	fs::path path_ = path;
 	fs::path app_ = app;
 #ifdef UNICODE
-	return av::str::toT((path_ / app_).wstring());
+	return av::str::toT((path_ / app_).lexically_normal().wstring());
 #else
-	return av::str::toT((path_ / app_).string());
+	return av::str::toT((path_ / app_).lexically_normal().string());
 #endif // UNICDOE
 
 	
