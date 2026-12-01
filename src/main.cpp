@@ -40,7 +40,7 @@ int main()
 
 		// 停止全局工作线程
 		av::worker::shutdown_global_worker();
-	});
+		});
 
 	if (!Logger::instance().open()) {
 		return static_cast<int>(ErrorCode::ErrOpenLogFailed);
@@ -60,23 +60,37 @@ int main()
 		config.tgbot.token, config.tgbot.chat_id, config.debug
 	);
 	Publish publish(ptr, config.mteam.seed_dir, config.tgbot.token, config.tgbot.chat_id);
-	if (config.debug) {
+
+	// debug publish
+	if (config.debug && (config.debug_type == 1 || config.debug_type == 2)) {
 		publish.task();
 		return static_cast<int>(ErrorCode::Success);
 	}
 
 	//
-	if (!publish.start()) {
-		logw("start publish cron failed");
-		return static_cast<int>(ErrorCode::ErrStartCronFailed);
+	Download download(ptr);
+
+	// debug download
+	if (config.debug && config.debug_type == 3) {
+		download.task(TaskProcessType::kAll, config.download.source_dir, config.mteam.seed_dir);
+		return static_cast<int>(ErrorCode::Success);
 	}
 
 	//
-	Download download(ptr);
-	if (!download.start()) {
-		logw("start download cron failed");
-		return static_cast<int>(ErrorCode::ErrStartCronFailed);
+		//
+	if (!config.debug) {
+		if (!publish.start()) {
+			logw("start publish cron failed");
+			return static_cast<int>(ErrorCode::ErrStartCronFailed);
+		}
+
+		//
+		if (!download.start()) {
+			logw("start download cron failed");
+			return static_cast<int>(ErrorCode::ErrStartCronFailed);
+		}
 	}
+
 
 	//
 	Server server;

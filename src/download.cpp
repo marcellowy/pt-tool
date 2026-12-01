@@ -186,6 +186,8 @@ bool Download::isDownloadable(const fs::path& src, const fs::path& dst_dir, Medi
 			}
 		}
 		else {
+			if (!m_site) logw("m_site is null");
+			if (media_info.douban_id.empty()) logw("douban id is empty, skip pre-processing!");
 			logw("douban id is empty, skip pre-processing!");
 		}
 

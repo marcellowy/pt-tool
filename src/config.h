@@ -82,7 +82,7 @@ public:
 	PTGen ptgen;
 	DownloadConfig download;
 	bool debug = false;
-	int debug_type = -1;	// 0 文件 1 目录
+	int debug_type = -1;	// 1 文件 2 目录 3 下载
 public:
 	bool parse(const std::tstring& toml_file);
 };
