@@ -51,8 +51,6 @@ void DB::returnConnection(std::shared_ptr<SQLite::Database> conn) {
 void DB::releaseAllConnections() {
 	std::lock_guard<std::mutex> lock(m_mutex);
 	available_db.clear();
-
-	PreProcessDouban::instance().init();
 }
 
 bool PreProcessDouban::init() {

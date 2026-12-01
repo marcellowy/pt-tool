@@ -56,10 +56,13 @@ int main()
 	logi("server start ================================== debug = {}, debug_type = {}", config.debug, config.debug_type);
 
 	//
-	if(!DB::instance().init(av::path::append(av::path::get_exe_dir(), TEXT("data.db")), 10)) {
+	if (!DB::instance().init(av::path::append(av::path::get_exe_dir(), TEXT("data.db")), 10)) {
 		loge("Failed to initialize database.");
 		return static_cast<int>(ErrorCode::ErrInitDatabaseFailed);
 	}
+	av::async::Exit db_exit([] {
+		DB::instance().releaseAllConnections();
+	});
 
 	//
 	std::shared_ptr<Site> ptr = std::make_shared<mteam::Mteam>(
