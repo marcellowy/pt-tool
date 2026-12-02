@@ -20,8 +20,6 @@ bool DB::init(const std::tstring& db_path, const int32_t& pool_size) {
 #else
 			auto conn = std::make_shared<SQLite::Database>(db_path, SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE);
 #endif // UNICODE
-
-			
 			conn->setBusyTimeout(5000); // 等待锁释放，单位毫秒
 			conn->exec("PRAGMA journal_mode=WAL;");
 			available_db.push_back(std::move(conn));
@@ -29,7 +27,10 @@ bool DB::init(const std::tstring& db_path, const int32_t& pool_size) {
 	}
 
 	//
-	PreProcessDouban::instance().init();
+	if (!PreProcessDouban::instance().init()) {
+		logw("Failed to initialize DML.");
+		return false;
+	}
 	return true;
 }
 
