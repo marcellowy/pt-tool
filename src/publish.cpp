@@ -4,8 +4,6 @@
 #include <fstream>
 #include <chrono>
 
-#include "boost/locale.hpp"
-
 #include "av_libtorrent.h"
 #include "av_log.h"
 #include "av_string.h"

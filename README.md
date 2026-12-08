@@ -16,7 +16,7 @@ C++ library for M-Team TPTV Team
 - LibtorrentRasterbar
 - TgBot
 - Libcurl
-- Boost
+- Boost (transitive dependency of LibtorrentRasterbar)
 
 We use vcpkg to minimize platform-specific differences in dependencies.
 
@@ -45,7 +45,7 @@ Install Dependencies
 ```shell
 cd /path/to/your/vcpkg
 ./vcpkg install curl ffmpeg libzen libmediainfo openssl gtest croncpp tomlplusplus \
-stb nlohmann-json spdlog cpp-httplib libtorrent tgbot-cpp boost-locale
+stb nlohmann-json spdlog cpp-httplib libtorrent tgbot-cpp
 ```
 
 ## Library installation on Windows via vcpkg
@@ -59,13 +59,13 @@ Powershell
 ```shell
 cd /path/to/your/vcpkg
 .\vcpkg.exe install curl ffmpeg libzen libmediainfo openssl gtest croncpp tomlplusplus `
-stb nlohmann-json spdlog cpp-httplib libtorrent tgbot-cpp boost-locale
+stb nlohmann-json spdlog cpp-httplib libtorrent tgbot-cpp
 ```
 Cmd
 ```shell
 cd /path/to/your/vcpkg
 .\vcpkg.exe install curl ffmpeg libzen libmediainfo openssl gtest croncpp tomlplusplus ^
-stb nlohmann-json spdlog cpp-httplib libtorrent tgbot-cpp boost-locale
+stb nlohmann-json spdlog cpp-httplib libtorrent tgbot-cpp
 ```
 Add VCPKG_ROOT=/path/to/your/vcpkg to system environment
 

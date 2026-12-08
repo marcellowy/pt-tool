@@ -1,11 +1,66 @@
-﻿#include <sstream>
-#include <ctime>
-
-#include "boost/date_time/posix_time/posix_time.hpp"
-#include "boost/date_time/local_time/local_time.hpp"
+﻿#include <charconv>
+#include <chrono>
+#include <sstream>
+#include <string_view>
+#include <system_error>
 
 #include "av_time.h"
-#include "av_log.h"
+
+namespace {
+	constexpr std::chrono::hours kUtc8Offset{8};
+
+	bool parse_number(std::string_view value, std::size_t offset, std::size_t length, int& result) {
+		const char* first = value.data() + offset;
+		const char* last = first + length;
+		const auto [ptr, error] = std::from_chars(first, last, result);
+		return error == std::errc{} && ptr == last;
+	}
+
+	bool parse_utc8_time(std::string_view value, std::chrono::sys_seconds& result) {
+		if (value.size() != 19 ||
+			value[4] != '-' || value[7] != '-' || value[10] != ' ' ||
+			value[13] != ':' || value[16] != ':') {
+			return false;
+		}
+
+		int year_value = 0;
+		int month_value = 0;
+		int day_value = 0;
+		int hour_value = 0;
+		int minute_value = 0;
+		int second_value = 0;
+		if (!parse_number(value, 0, 4, year_value) ||
+			!parse_number(value, 5, 2, month_value) ||
+			!parse_number(value, 8, 2, day_value) ||
+			!parse_number(value, 11, 2, hour_value) ||
+			!parse_number(value, 14, 2, minute_value) ||
+			!parse_number(value, 17, 2, second_value)) {
+			return false;
+		}
+
+		if (year_value < 1 || hour_value < 0 || hour_value > 23 ||
+			minute_value < 0 || minute_value > 59 ||
+			second_value < 0 || second_value > 59) {
+			return false;
+		}
+
+		const std::chrono::year_month_day date{
+			std::chrono::year{year_value},
+			std::chrono::month{static_cast<unsigned int>(month_value)},
+			std::chrono::day{static_cast<unsigned int>(day_value)}
+		};
+		if (!date.ok()) {
+			return false;
+		}
+
+		result = std::chrono::sys_days{date}
+			+ std::chrono::hours{hour_value}
+			+ std::chrono::minutes{minute_value}
+			+ std::chrono::seconds{second_value}
+			- kUtc8Offset;
+		return true;
+	}
+}
 
 namespace av {
 	namespace time {
@@ -28,62 +83,42 @@ namespace av {
 			auto microseconds = std::chrono::duration_cast<std::chrono::microseconds>(now().time_since_epoch());
 			return microseconds.count();
 		}
-		
+
 		bool diff_now(const std::string& date_time, int64_t& seconds) {
-            using namespace boost::posix_time;
-            using namespace boost::local_time;
+			seconds = 0;
+			std::chrono::sys_seconds past_time;
+			if (!parse_utc8_time(date_time, past_time)) {
+				return false;
+			}
 
-            // 创建一个时区对象（假设使用 UTC）
-            time_zone_ptr zone(new posix_time_zone("UTC+8"));
-
-            // 解析给定时间字符串
-            ptime past_time(boost::posix_time::time_from_string(date_time));
-
-            // 获取当前时间
-            ptime current_time = second_clock::universal_time();
-
-            // 将当前时间转换为当地时区时间
-            local_date_time current_local_time(current_time, zone);
-
-            // 输出比较的时间
-			//std::cout << "Past time: " << past_time << std::endl;
-            //std::cout << "Current local time: " << current_local_time << std::endl;
-
-			ptime local_ptime = current_local_time.local_time();
-			//std::cout << "aa: " << local_ptime << std::endl;
-            // 计算两个时间点的差值
-            time_duration diff = local_ptime - past_time;
-
-            // 输出时间差，单位是秒
-            // std::cout << "Time difference in seconds: " << diff.total_seconds() << " seconds." << std::endl;
-			seconds = diff.total_seconds();
+			const auto current_time = std::chrono::floor<std::chrono::seconds>(now());
+			seconds = std::chrono::duration_cast<std::chrono::seconds>(current_time - past_time).count();
 			return true;
 		}
 
-        std::string formatSeconds(int64_t totalSeconds) {
-            bool negative = totalSeconds < 0;
+		std::string formatSeconds(int64_t totalSeconds) {
+			bool negative = totalSeconds < 0;
 
-            // 用无符号运算，避免 -LLONG_MIN 的未定义行为
-            unsigned long long s = negative
-                ? 0ULL - static_cast<unsigned long long>(totalSeconds)
-                : static_cast<unsigned long long>(totalSeconds);
+			// 用无符号运算，避免 -LLONG_MIN 的未定义行为
+			unsigned long long s = negative
+				? 0ULL - static_cast<unsigned long long>(totalSeconds)
+				: static_cast<unsigned long long>(totalSeconds);
 
-            unsigned long long days = s / 86400;  s %= 86400;
-            unsigned long long hours = s / 3600;   s %= 3600;
-            unsigned long long minutes = s / 60;
-            unsigned long long seconds = s % 60;
+			unsigned long long days = s / 86400;  s %= 86400;
+			unsigned long long hours = s / 3600;   s %= 3600;
+			unsigned long long minutes = s / 60;
+			unsigned long long seconds = s % 60;
 
-            std::ostringstream oss;
-            if (negative) oss << '-';
+			std::ostringstream oss;
+			if (negative) oss << '-';
 
-            bool printed = false;
-            if (days) { oss << days << " Day";  printed = true; }
-            if (hours) { oss << hours << " Hour"; printed = true; }
-            if (minutes) { oss << minutes << " Minute";   printed = true; }
-            if (seconds || !printed) oss << seconds << " Second";  // 全为 0 时显示 "0Second"
+			bool printed = false;
+			if (days) { oss << days << " Day ";  printed = true; }
+			if (hours) { oss << hours << " Hour "; printed = true; }
+			if (minutes) { oss << minutes << " Minute ";   printed = true; }
+			if (seconds || !printed) oss << seconds << " Second ";
 
-            return oss.str();
-        }
+			return oss.str();
+		}
 	}
 }
-

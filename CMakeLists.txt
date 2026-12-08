@@ -8,7 +8,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_STATIC_LIBRARY_FLAGS "")
 set(BUILD_SHARED_LIBS OFF)
-set(BOOST_USE_STATIC_LIBS ON)
 
 option(ENABLE_GOOGLE_TEST "enable google tests" ON)
 
@@ -22,7 +21,7 @@ if (POLICY CMP0141)
     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif ()
 
-# FindBoost.cmake
+# LibtorrentRasterbar exports Boost as a transitive dependency.
 if (POLICY CMP0167)
     cmake_policy(SET CMP0167 NEW)
 endif ()
@@ -72,8 +71,6 @@ find_package(nlohmann_json CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(httplib CONFIG REQUIRED)
 find_package(LibtorrentRasterbar CONFIG REQUIRED)
-#find_package(Boost REQUIRED COMPONENTS locale)
-find_package(Boost 1.70 REQUIRED locale)
 find_package(SQLiteCpp CONFIG REQUIRED)
 
 # 将源代码添加到此项目的可执行文件。
@@ -106,7 +103,6 @@ target_link_libraries(common_deps INTERFACE
         httplib::httplib
         ${FFMPEG_LIBRARIES}
         LibtorrentRasterbar::torrent-rasterbar
-        Boost::locale
         SQLiteCpp
 )
 
