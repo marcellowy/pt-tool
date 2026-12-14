@@ -16,6 +16,7 @@ namespace mteam {
 			{av::media::SourceVideoCodec::_avs2, TEXT("AVS2")},
 			{av::media::SourceVideoCodec::_cavs, TEXT("AVS+")},
 			{av::media::SourceVideoCodec::_avs3, TEXT("AVS3")},
+			{av::media::SourceVideoCodec::_hevc, TEXT("HEVC")},
 		};
 
 		Codec::Codec(const av::media::SourceVideoCodec& codec) : m_codec(codec)
@@ -67,6 +68,9 @@ namespace mteam {
 				break;
 			case av::media::SourceVideoCodec::_avs3:
 				return CodecId::_avs3;
+				break;
+			case av::media::SourceVideoCodec::_hevc:
+				return CodecId::_hevc;
 				break;
 			case av::media::SourceVideoCodec::Unknown:
 				return CodecId::Unknown;

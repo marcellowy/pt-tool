@@ -24,6 +24,7 @@ namespace mteam {
 			_avs2 = 22,
 			_cavs = 22,
 			_avs3 = 22,
+			_hevc = 16,
 		};
 
 		class Codec

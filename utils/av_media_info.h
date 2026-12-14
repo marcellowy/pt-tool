@@ -40,6 +40,7 @@ namespace av {
 			_avs2,
 			_cavs,
 			_avs3,
+			_hevc,
 		};
 
 		enum class SourceAudioCodec {

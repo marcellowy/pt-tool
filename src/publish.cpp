@@ -394,6 +394,9 @@ int Publish::processDir(Source& source,
 	else if (av::utils::iequals(media_info.video_format, std::tstring(TEXT("AVS3")))) {
 		source.video_codec = SourceVideoCodec::_avs3;
 	}
+	else if (av::utils::iequals(media_info.video_format, std::tstring(TEXT("HEVC")))) {
+		source.video_codec = SourceVideoCodec::_hevc;
+	}
 	else {
 		// default avs
 		logw("video codec {} not support",
