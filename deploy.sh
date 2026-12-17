@@ -1,41 +1,68 @@
 #!/bin/sh
 
 REMOTE_PORT="${REMOTE_PORT:-22}"
+SRC_FILE="build/Release/pt-tool"
+REMOTE_TMP_DIR="/tmp"
 
 if [ -z "$REMOTE_USER" ] || [ -z "$REMOTE_HOST" ]; then
-    echo "REMOTE_USER 和 REMOTE_HOST must be set" >&2
+    echo "REMOTE_USER and REMOTE_HOST must be set" >&2
     exit 1
 fi
 
-if [ -f build/pt-tool ]; then
-    SRC="build/pt-tool"
-    DEST="/root/"
-    scp -P "$REMOTE_PORT" "$SRC" "$REMOTE_USER@$REMOTE_HOST:$DEST"
-    if [ $? -eq 0 ]; then
-        echo "scp 成功"
-    else
-        echo "scp 失败，退出码: $?" >&2
-        exit 1
+if [ ! -f "$SRC_FILE" ]; then
+    echo "$SRC_FILE must be exists" >&2
+    exit 1
+fi
+
+do_scp() {
+    local src="$1"
+    local dest="$2"
+    
+    if [ -z "$src" ] || [ -z "$dest" ]; then
+        echo "do_scp: 用法 do_scp <本地文件> <远端路径>" >&2
+        return 2
     fi
     
-    SRC="publish.sh"
-    DEST="/root/"
-    scp -P "$REMOTE_PORT" "$SRC" "$REMOTE_USER@$REMOTE_HOST:$DEST"
-    if [ $? -eq 0 ]; then
-        echo "scp 成功"
-    else
-        echo "scp 失败，退出码: $?" >&2
-        exit 1
+    if [ ! -f "$src" ]; then
+        echo "do_scp: 本地文件不存在: $src" >&2
+        return 1
     fi
     
-    ssh -p $REMOTE_PORT $REMOTE_USER@$REMOTE_HOST "cd /root/ && sh publish.sh"
-    if [ $? -eq 0 ]; then
-        echo "ssh 成功"
-    else
-        echo "ssh 失败，退出码: $?" >&2
-        exit 1
+    local rc=0
+    scp -P "$REMOTE_PORT" "$src" "$REMOTE_USER@$REMOTE_HOST:$dest" || rc=$?
+    if [ $rc -ne 0 ]; then
+        echo "do_scp: 上传失败 (rc=$rc): $src -> $REMOTE_HOST:$dest" >&2
     fi
-else
-    echo "中止部署：build/pt-tool 不存在" >&2
+    return $rc
+}
+
+do_ssh() {
+    local cmd="$1"
+    
+    if [ -z "$cmd" ]; then
+        echo "do_ssh: 用法 do_ssh <远程命令>" >&2
+        return 2
+    fi
+    
+    local rc=0
+    ssh -p $REMOTE_PORT $REMOTE_USER@$REMOTE_HOST "$cmd" || rc=$?
+    if [ $rc -ne 0 ]; then
+        echo "do_ssh: 远程命令失败 (rc=$rc): $cmd" >&2
+    fi
+    return $rc
+}
+
+if ! do_scp "$SRC_FILE" $REMOTE_TMP_DIR; then
+    echo "上传失败，中止" >&2
+    exit 1
+fi
+
+if ! do_scp "publish.sh" $REMOTE_TMP_DIR; then
+    echo "上传失败，中止" >&2
+    exit 1
+fi
+
+if ! do_ssh "cd /tmp && sh publish.sh"; then
+    echo "ssh 执行失败" >&2
     exit 1
 fi
