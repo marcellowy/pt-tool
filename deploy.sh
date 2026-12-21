@@ -1,5 +1,12 @@
 #!/bin/sh
 
+# 需要在发布的机器上安装好本机的ssh-key验证,避免输入密码
+# 并在本机添加如下环境变量
+#export VCPKG_ROOT="/usr/local/app/vcpkg"
+#export REMOTE_PORT=""
+#export REMOTE_USER=""
+#export REMOTE_HOST=""
+
 REMOTE_PORT="${REMOTE_PORT:-22}"
 SRC_FILE="build/Release/pt-tool"
 REMOTE_TMP_DIR="/tmp"
