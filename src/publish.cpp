@@ -541,8 +541,8 @@ int Publish::processDir(Source& source,
 
 	// add english name
 	if (source.name_eng.empty()) {
-		av::translate::Translate t(config.rapidapi.key, config.rapidapi.host);
-		if (!t.foo(source.name_chs, source.name_eng)) {
+		auto t = av::translate::TranslateFactory::create(config.rapidapi.key, config.rapidapi.host, config.rapidapi.channel);
+		if (!t->foo(source.name_chs, source.name_eng)) {
 			loge("translate failed");
 			error = PublishError::ErrTranslate;
 			return -1;
