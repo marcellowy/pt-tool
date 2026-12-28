@@ -22,8 +22,17 @@ bool Config::parse(const std::tstring& toml_file) {
 		server.host = av::str::toT(config["server"]["host"].value_or(""));
 		server.port = config["server"]["port"].value_or(0);
 
-		// rapidapi
-		rapidapi.channel = config["rapidapi"]["channel"].value_or(rapidapi.channel);
+		// translate api
+		auto val = config["rapidapi"]["channel"].value_or(0);
+		if (val == 1) {
+			rapidapi.channel = av::translate::TranslateType::kFreeGoogleTranslate;
+		}
+		else if (val == 2) {
+			rapidapi.channel = av::translate::TranslateType::kTranslate;
+		}
+		else if (val == 3) {
+			rapidapi.channel = av::translate::TranslateType::kGoogleCloudTranslate;
+		}
 		rapidapi.key = av::str::toT(config["rapidapi"]["key"].value_or(""));
 		rapidapi.host = av::str::toT(config["rapidapi"]["host"].value_or(""));
 

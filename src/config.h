@@ -10,6 +10,7 @@
 #include "av_singleton.h"
 #include "av_string.h"
 #include "spdlog/spdlog.h"
+#include "av_translate.h"
 
 struct TableLog {
 	std::tstring dir = TEXT("logs");		// log to dir
@@ -31,7 +32,7 @@ struct TVName {
 };
 
 struct Rapidapi {
-	int channel = 0;
+	av::translate::TranslateType channel = av::translate::TranslateType::kNone;
 	std::tstring key = TEXT("");
 	std::tstring host = TEXT("");
 };

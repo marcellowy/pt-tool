@@ -1,4 +1,4 @@
-#include "gtest/gtest.h"
+﻿#include "gtest/gtest.h"
 #include "av_env.h"
 #include "logger.h"
 #include "src/config.h"
@@ -41,7 +41,7 @@ TEST_F(TranslateTest, foo) {
 	//}
 	//logi("cc {}", av::str::toA(cc));
 
-	auto ptr = av::translate::TranslateFactory::create(config.key, config.host, av::translate::TranslateType::kFreeGoogleTranslate);
+	auto ptr = av::translate::TranslateFactory::create(config.key, config.host, config.channel);
 	if (!ptr) {
 		logw("create translate failed");
 		return;

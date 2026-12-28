@@ -786,12 +786,7 @@ bool Publish::processFile(Source& source,
 	// add english name
 	if (source.name_eng.empty()) {
 		std::unique_ptr<av::translate::ITranslate> translate = nullptr;
-		if (config.rapidapi.channel == 2) {
-			translate = av::translate::TranslateFactory::create(config.rapidapi.key, config.rapidapi.host, av::translate::TranslateType::kFreeGoogleTranslate);
-		}
-		else {
-			translate = av::translate::TranslateFactory::create(config.rapidapi.key, config.rapidapi.host, av::translate::TranslateType::kTranslate);
-		}
+		translate = av::translate::TranslateFactory::create(config.rapidapi.key, config.rapidapi.host, config.rapidapi.channel);
 
 		//
 		if (!translate->foo(source.name_chs, source.name_eng)) {
