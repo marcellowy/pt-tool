@@ -1,4 +1,4 @@
-#ifndef AV_TRANSLATE_H_
+﻿#ifndef AV_TRANSLATE_H_
 #define AV_TRANSLATE_H_
 
 #include "av_string.h"
@@ -21,7 +21,8 @@ namespace av {
 		enum class TranslateType {
 			kNone,
 			kFreeGoogleTranslate,
-			kTranslate
+			kTranslate,
+			kGoogleCloudTranslate,
 		};
 
 		class ITranslate
@@ -65,6 +66,17 @@ namespace av {
 			std::tstring m_rapidapi_host;
 		};
 
+		// Google cloud translate API
+		class GoogleCloudTranslate : public ITranslate
+		{
+		public:
+			GoogleCloudTranslate(const std::tstring& api_key, const std::tstring& api_host);
+			~GoogleCloudTranslate() = default;
+			bool foo(const std::tstring& source_text, std::tstring& text) override;
+		private:
+			std::tstring m_api_key;
+			std::tstring m_api_host;
+		};
 	}
 }
 
