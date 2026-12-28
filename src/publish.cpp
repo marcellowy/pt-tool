@@ -421,7 +421,8 @@ int Publish::processDir(Source& source,
 	{
 		source.audio_codec = SourceAudioCodec::_aac;
 	}
-	else if (av::utils::iequals(media_info.audio_format, std::tstring(TEXT("E-AC3(DDP)"))))
+	else if (av::utils::iequals(media_info.audio_format, std::tstring(TEXT("E-AC3(DDP)"))) || 
+		av::utils::iequals(media_info.audio_format, std::tstring(TEXT("EAC3"))))
 	{
 		source.audio_codec = SourceAudioCodec::_e_ac3_ddp;
 	}
